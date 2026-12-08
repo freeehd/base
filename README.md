@@ -9,9 +9,9 @@ Next.js 16 and React 19 marketing website for Base Trading, a USA-based internat
 - `/online-stores` — Amazon, Walmart Marketplace, eBay and TikTok Shop; brand partnerships.
 - `/services` — sourcing, new/used equipment, import/export, wholesale, marketplace operations and procurement.
 - `/about` — company background, sourcing and service approach.
-- `/contact` — quote request that opens a drafted email in the user's configured email app.
+- `/contact` — quote request delivered to `contact@thebasetrading.com` over Hostinger SMTP.
 
-The request form **does not send data to a backend**. Users must review and send the email in their email app. If no email app is configured, they can contact `contact@thebasetrading.com` directly. Never display a submitted/success state without an actual receipt.
+The contact form sends submissions from the server using Hostinger SMTP. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_TO` in local `.env.local` or the hosting environment; never commit mailbox credentials. `SMTP_FROM` is optional and defaults to `SMTP_USER`. Set the SMTP mailbox and recipient to addresses provisioned for `thebasetrading.com`.
 
 ## Development
 
@@ -58,7 +58,7 @@ To retry the Turbopack production build once the underlying worker issue is reso
 - `next.config.mjs` applies browser-facing security headers.
 - `proxy.ts` rejects common scanner probes such as `/.env`, `/.git`, `/wp-login.php` and `/xmlrpc.php` without inspecting or blocking normal visitors or legitimate search engine crawlers.
 - `robots.txt` disallows indexing internal API paths. Robots directives are voluntary and **not** a security boundary.
-- The existing quote form opens the visitor's email app, so there is currently no public form-submission endpoint to rate-limit.
+- The contact form uses a public API endpoint with input validation and a honeypot. Configure platform-level rate limiting/challenges for `/api/contact`; application checks do not provide distributed rate limiting or DDoS defense.
 - **Important hosting action:** Enable Vercel Firewall managed rules and rate limiting/challenges for abnormal request volume and bot attacks in the Vercel dashboard. Application-level checks cannot provide distributed rate limiting or DDoS defense.
 - The GitHub security workflow audits production dependencies and builds on PRs and weekly; Dependabot opens upgrade PRs.
 - Do not treat a successful npm audit as proof that all security issues are eliminated. Review transitive and development dependency advisories and rerun a complete `npm audit`.

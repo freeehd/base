@@ -13,6 +13,7 @@ const quoteCategories = [
 
 export default function ContactSection() {
   const [category, setCategory] = useState(quoteCategories[0])
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
 
   useEffect(() => {
     const requestedCategory = new URLSearchParams(window.location.search).get('category')
@@ -21,22 +22,25 @@ export default function ContactSection() {
     }
   }, [])
 
-  function submitQuote(event: FormEvent<HTMLFormElement>) {
+  async function submitQuote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     if (!form.reportValidity()) return
-    const data = new FormData(form)
-    const selected = String(data.get('category') || category)
-    const body = [
-      `Name: ${data.get('name') || ''}`,
-      `Company: ${data.get('company') || ''}`,
-      `Email: ${data.get('email') || ''}`,
-      `Phone: ${data.get('phone') || ''}`,
-      `Category: ${selected}`,
-      '', String(data.get('message') || ''),
-    ].join('\n')
-    // The browser opens the user's email application; no server-side submission occurs.
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Quote request: ${selected}`)}&body=${encodeURIComponent(body)}`
+    setStatus('sending')
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      })
+      if (!response.ok) throw new Error('Contact form submission failed.')
+      setStatus('sent')
+      form.reset()
+      setCategory(quoteCategories[0])
+    } catch {
+      setStatus('error')
+    }
   }
 
   return (
@@ -71,7 +75,7 @@ export default function ContactSection() {
           <div className="reveal">
             <form className="quote-form" onSubmit={submitQuote} aria-label="Request a quote">
               <h3>Request a Quote</h3>
-              <p>Complete the details below. The Open Email to Send button opens your email app with a ready-to-send message.</p>
+              <p>Complete the details below and our team will follow up by email.</p>
               <div className="f-grid">
                 <label>Full Name *
                   <input name="name" type="text" placeholder="Jane Doe" autoComplete="name" required />
@@ -94,8 +98,18 @@ export default function ContactSection() {
                   <textarea name="message" rows={4} placeholder="Model, quantity, new or used, destination..." />
                 </label>
               </div>
-              <button className="btn submit" type="submit">Open Email to Send <Send size={15} /></button>
-              <small>Nothing is sent automatically. Review and send the drafted message in your email app. If no app opens, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> directly.</small>
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}>
+                <label>Leave this field empty
+                  <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+                </label>
+              </div>
+              <button className="btn submit" type="submit" disabled={status === 'sending'}>
+                {status === 'sending' ? 'Sending...' : 'Send Request'} <Send size={15} />
+              </button>
+              <small aria-live="polite">
+                {status === 'sent' && 'Your request was sent. Our team will be in touch.'}
+                {status === 'error' && <>We couldn’t send your request. Please email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</>}
+              </small>
               <small>Used equipment is quoted with condition details. Availability is subject to supplier confirmation.</small>
             </form>
           </div>
