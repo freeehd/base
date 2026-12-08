@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { CtaBand, PageHeader, ProductsSection, SourcingStrip } from '@/components/sections'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'Products',
   description: 'New and used machinery, industrial machines, commercial generators, test and measurement equipment, spare parts, household goods and dry pet food.',
-  alternates: { canonical: '/products' },
-}
+  path: '/products',
+  imageAlt: 'Base Trading products — machinery, generators, instruments and wholesale goods',
+})
 
 export default function ProductsPage() {
   return (

@@ -17,12 +17,27 @@ const scanPaths = [
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
+
   if (scanPaths.some((pattern) => pattern.test(pathname))) {
     return new NextResponse(null, {
       status: 404,
       headers: { 'Cache-Control': 'no-store' },
     })
   }
+
+  const incomingHost = request.headers.get('x-forwarded-host')
+    ?? request.headers.get('host')
+    ?? request.nextUrl.hostname
+  const incomingHostname = incomingHost.split(',')[0].trim().toLowerCase().replace(/:\d+$/, '')
+
+  if (incomingHostname === 'thebasetrading.com') {
+    const canonicalUrl = request.nextUrl.clone()
+    canonicalUrl.protocol = 'https:'
+    canonicalUrl.hostname = 'www.thebasetrading.com'
+    canonicalUrl.port = ''
+    return NextResponse.redirect(canonicalUrl, 308)
+  }
+
   return NextResponse.next()
 }
 

@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import { CtaBand, PageHeader } from '@/components/sections'
 import MarketplaceSection from '@/components/MarketplaceSection'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'Online Stores & Brand Partnerships',
   description: 'Base Trading sells household essentials, dry pet food and general merchandise on Amazon, Walmart Marketplace, eBay and TikTok Shop, with brand partnership services.',
-  alternates: { canonical: '/online-stores' },
-}
+  path: '/online-stores',
+  imageAlt: 'Base Trading online marketplace sales and brand partnerships',
+})
 
 export default function OnlineStoresPage() {
   return (

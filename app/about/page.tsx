@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { AboutStory, CtaBand, PageHeader, PromiseSection, WhySection } from '@/components/sections'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'About Us',
   description: 'Base Trading is a USA-based company in Hicksville, New York supplying machinery, generators, test instruments, household goods and dry pet food worldwide, and selling on major marketplaces.',
-  alternates: { canonical: '/about' },
-}
+  path: '/about',
+  imageAlt: 'About Base Trading — New York-based global sourcing and marketplace sales',
+})
 
 export default function AboutPage() {
   return (

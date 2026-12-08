@@ -29,6 +29,28 @@ export const metadata: Metadata = {
     siteName: 'The Base Trading',
     locale: 'en_US',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Base Trading — Machinery, Power, Instruments and Everyday Goods',
+    description: 'Machinery, industrial equipment, generators, test instruments, household goods and dry pet food — USA-based sourcing and global marketplace sales.',
+    images: [{ url: '/opengraph-image', alt: 'The Base Trading — machinery, industrial equipment and everyday goods' }],
+  },
+}
+
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Base Trading',
+  url: 'https://www.thebasetrading.com',
+  logo: 'https://www.thebasetrading.com/logo.png',
+  email: 'contact@thebasetrading.com',
+  description: 'USA-based trading company supplying new and used earth-moving machinery, industrial equipment, commercial generators, test and measurement equipment, household goods and dry pet food, with online sales on Amazon, Walmart, eBay and TikTok Shop.',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Hicksville',
+    addressRegion: 'NY',
+    addressCountry: 'US',
+  },
 }
 
 export const viewport: Viewport = {
@@ -40,6 +62,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${grotesk.variable} ${inter.variable} ${plexMono.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }}
+        />
         <Navbar />
         {children}
         <Footer />
