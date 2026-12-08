@@ -15,8 +15,23 @@ const quoteCategories = [
   'Other',
 ]
 
+const allowedOrigins = new Set([
+  'https://www.thebasetrading.com',
+  'https://thebasetrading.com',
+  ...(process.env.NODE_ENV === 'development' ? ['http://localhost:3000', 'http://127.0.0.1:3000'] : []),
+])
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isAllowedOrigin(origin: string | null): boolean {
+  if (!origin) return false
+  try {
+    return allowedOrigins.has(new URL(origin).origin)
+  } catch {
+    return false
+  }
 }
 
 function readText(value: unknown, maxLength: number, required = false): string | null {
@@ -27,14 +42,7 @@ function readText(value: unknown, maxLength: number, required = false): string |
 }
 
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get('origin')
-  let originMatches = false
-  try {
-    originMatches = origin !== null && new URL(origin).origin === request.nextUrl.origin
-  } catch {
-    originMatches = false
-  }
-  if (!originMatches) {
+  if (!isAllowedOrigin(request.headers.get('origin'))) {
     return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
   }
 
